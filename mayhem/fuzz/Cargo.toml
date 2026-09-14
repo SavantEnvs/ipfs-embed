@@ -1,0 +1,35 @@
+[package]
+name = "ipfs-embed-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+# Pinned to match ipfs-embed's OWN libipld/cid versions at this commit (0.12.0 / 0.7),
+# not the newer 0.14/0.8 the live harness uses — a version split here causes ipfs_embed
+# to see a different Cid/libipld type than the harness constructs (E0308/E0277).
+cid = "0.7"
+libipld = { version = "0.12.0", default-features = false, features = ["dag-cbor", "dag-pb", "dag-json"] }
+
+[dependencies.ipfs-embed]
+path = "../.."
+
+# Prevent this from interfering with the parent workspace.
+[workspace]
+members = ["."]
+
+[profile.release]
+debug = 1
+
+[[bin]]
+name = "decode_block"
+path = "fuzz_targets/decode_block.rs"
+test = false
+doc = false
+
+[patch.crates-io]
+core2 = { path = "../patches/core2" }
